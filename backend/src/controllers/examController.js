@@ -1,69 +1,36 @@
 import ExamModel from '../models/Exam.js';
 
+// Error dilempar ke setErrorHandler global di app.js
 export const createExam = async (req, res) => {
-    try {
-        const data = { ...req.body, id_user: req.user.id_user };
-        const result = await ExamModel.createExam(req.server, data);
-        return res.status(result.status).send(result);
-    } catch (error) {
-        req.server.log.error(error);
-        return res.status(500).send({
-            status: 500,
-            message: 'Internal Server Error'
-        });
-    }
+    const data = { ...req.body, id_user: req.user.id_user };
+    const result = await ExamModel.createExam(req.server, data);
+    return res.status(result.status).send(result);
 };
 
 export const getAllExam = async (req, res) => {
-    try {
-        const data = { id_user: req.user.id_user };
-        const result = await ExamModel.getAllExam(req.server, data);
+    if (req.user.role === 'admin') {
+        const result = await ExamModel.getAllExamForAdmin(req.server);
         return res.status(result.status).send(result);
-    } catch (error) {
-        req.server.log.error(error);
-        return res.status(500).send({
-            status: 500,
-            message: 'Internal Server Error'
-        });
     }
+
+    const data = { id_user: req.user.id_user };
+    const result = await ExamModel.getAllExam(req.server, data);
+    return res.status(result.status).send(result);
 };
 
 export const getExamByToken = async (req, res) => {
-    try {
-        const result = await ExamModel.getExamByToken(req.server, req.params);
-        return res.status(result.status).send(result);
-    } catch (error) {
-        req.server.log.error(error);
-        return res.status(500).send({
-            status: 500,
-            message: 'Internal Server Error'
-        });
-    }
+    const result = await ExamModel.getExamByToken(req.server, req.params);
+    return res.status(result.status).send(result);
 };
 
 export const updateExam = async (req, res) => {
-    try {
-        const data = { ...req.body, ...req.params };
-        const result = await ExamModel.updateExam(req.server, data);
-        return res.status(result.status).send(result);
-    } catch (error) {
-        req.server.log.error(error);
-        return res.status(500).send({
-            status: 500,
-            message: 'Internal Server Error'
-        });
-    }
+    const data = { ...req.body, ...req.params, id_user: req.user.id_user };
+    const result = await ExamModel.updateExam(req.server, data);
+    return res.status(result.status).send(result);
 };
 
 export const deleteExam = async (req, res) => {
-    try {
-        const result = await ExamModel.deleteExam(req.server, req.params);
-        return res.status(result.status).send(result);
-    } catch (error) {
-        req.server.log.error(error);
-        return res.status(500).send({
-            status: 500,
-            message: 'Internal Server Error'
-        });
-    }
+    const data = { ...req.params, id_user: req.user.id_user };
+    const result = await ExamModel.deleteExam(req.server, data);
+    return res.status(result.status).send(result);
 };

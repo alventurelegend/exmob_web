@@ -2,7 +2,8 @@ import { config } from '../config/index.js';
 
 const UserModel = {
     register: async (fastify, data) => {
-        const { full_name, instansi, username, password } = data;
+        const { full_name, instansi, username, password, role = 'guru' } = data;
+        const validRole = role === 'admin' ? 'admin' : 'guru';
 
         const [existingUsers] = await fastify.mysql.query(
             'SELECT id_user FROM user WHERE username = ?',
@@ -17,8 +18,8 @@ const UserModel = {
         }
 
         const [result] = await fastify.mysql.query(
-            'INSERT INTO user (full_name, instansi, username, password) VALUES (?, ?, ?, ?)',
-            [full_name, instansi, username, password]
+            'INSERT INTO user (full_name, instansi, username, password, role) VALUES (?, ?, ?, ?, ?)',
+            [full_name, instansi, username, password, validRole]
         );
 
         return {
@@ -56,7 +57,8 @@ const UserModel = {
             id_user: user.id_user,
             username: user.username,
             full_name: user.full_name,
-            instansi: user.instansi
+            instansi: user.instansi,
+            role: user.role
         };
 
         const token = fastify.jwt.sign(payload, {

@@ -6,6 +6,7 @@ try {
 
 export const config = {
     port: Number(process.env.PORT) || 3030,
+    host: process.env.HOST || '0.0.0.0',
     cors: {
         origin: process.env.CORS_ORIGIN || '*',
         methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS']
@@ -24,5 +25,11 @@ export const config = {
     swaggerAuth: {
         username: process.env.SWAGGER_USER || 'admin',
         password: process.env.SWAGGER_PASS || 'examflow789'
+    },
+    adminSeed: {
+        username: process.env.ADMIN_USER || 'admin',
+        password: process.env.ADMIN_PASS || 'admin123',
+        fullName: process.env.ADMIN_FULLNAME || 'Administrator',
+        instansi: process.env.ADMIN_INSTANSI || 'Pusat'
     }
 };

@@ -1,27 +1,12 @@
 import UserModel from '../models/User.js';
 
+// Error dilempar ke setErrorHandler global di app.js
 export const register = async (req, res) => {
-    try {
-        const result = await UserModel.register(req.server, req.body);
-        return res.status(result.status).send(result);
-    } catch (error) {
-        req.server.log.error(error);
-        return res.status(500).send({
-            status: 500,
-            message: 'Internal Server Error'
-        });
-    }
+    const result = await UserModel.register(req.server, req.body);
+    return res.status(result.status).send(result);
 };
 
 export const login = async (req, res) => {
-    try {
-        const result = await UserModel.login(req.server, req.body);
-        return res.status(result.status).send(result);
-    } catch (error) {
-        req.server.log.error(error);
-        return res.status(500).send({
-            status: 500,
-            message: 'Internal Server Error'
-        });
-    }
+    const result = await UserModel.login(req.server, req.body);
+    return res.status(result.status).send(result);
 };

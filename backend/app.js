@@ -132,8 +132,8 @@ fastify.ready(async (err) => {
 });
 
 try {
-    fastify.listen({ port: config.port }, () => {
-        console.log(`Server is running on port http://localhost:${config.port}`);
+    fastify.listen({ port: config.port, host: config.host }, () => {
+        console.log(`Server is running on http://${config.host}:${config.port}`);
     });
 } catch (error) {
     console.log(error);
