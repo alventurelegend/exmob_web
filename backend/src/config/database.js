@@ -54,21 +54,33 @@ export async function initDatabase(fastify) {
     await fastify.mysql.query(CREATE_MAPEL_TABLE);
     await fastify.mysql.query(CREATE_KELAS_TABLE);
 
-    // Tabel exam lama (format link tunggal atau links berlabel/is_backup) dihapus.
-    const [examCols] = await fastify.mysql.query("SHOW COLUMNS FROM exam LIKE 'link_form'");
-    if (examCols.length > 0) {
-        await fastify.mysql.query('DROP TABLE exam');
-        console.log('[MIGRASI] Tabel exam lama (skema link tunggal) dihapus');
-    } else {
-        const [rows] = await fastify.mysql.query('SELECT links FROM exam LIMIT 1');
-        if (rows.length > 0) {
-            const links = typeof rows[0].links === 'string'
-                ? JSON.parse(rows[0].links)
-                : rows[0].links;
-            if (links.length > 0 && ('is_backup' in links[0] || 'label' in links[0] || !('tokens' in links[0]))) {
-                await fastify.mysql.query('DROP TABLE exam');
-                console.log('[MIGRASI] Tabel exam lama (skema label/is_backup) dihapus');
+    // Tabel exam lama (format link tunggal atau links berlabel/is_backup) dipindahkan, bukan dihapus.
+    const [examTable] = await fastify.mysql.query("SHOW TABLES LIKE 'exam'");
+    if (examTable.length > 0) {
+        const [examCols] = await fastify.mysql.query("SHOW COLUMNS FROM exam LIKE 'link_form'");
+        let isLegacy = examCols.length > 0;
+
+        if (!isLegacy) {
+            const [rows] = await fastify.mysql.query('SELECT links FROM exam LIMIT 1');
+            if (rows.length > 0) {
+                let links = rows[0].links;
+                if (typeof links === 'string') {
+                    try {
+                        links = JSON.parse(links);
+                    } catch {
+                        links = [];
+                    }
+                }
+                isLegacy = Array.isArray(links) && links.length > 0 &&
+                    ('is_backup' in links[0] || 'label' in links[0] || !('tokens' in links[0]));
             }
+        }
+
+        if (isLegacy) {
+            const stamp = new Date().toISOString().replace(/[-:T]/g, '').slice(0, 14);
+            const backup = `exam_legacy_${stamp}`;
+            await fastify.mysql.query(`RENAME TABLE exam TO ${backup}`);
+            console.log(`[MIGRASI] Tabel exam skema lama dipindah ke ${backup} (data tidak dihapus)`);
         }
     }
     await fastify.mysql.query(CREATE_EXAM_TABLE);

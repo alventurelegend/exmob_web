@@ -93,6 +93,8 @@ storage/
 *.sqlite3
 *.db
 *.db-journal
+*.sql
+*.sql.gz
 dump.rdb
 
 # ------------------------------------------
