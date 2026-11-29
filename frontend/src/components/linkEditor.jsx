@@ -95,10 +95,6 @@ export function LinkRows({ links, kelasList, onChange, uniform = false, existing
     const usedElsewhere = (index, id) =>
         links.some((link, i) => i !== index && Number(link.id_kelas) === Number(id));
 
-    const allUsed = kelasList.length > 0 && links.every(
-        k => kelasList.some(l => Number(l.id_kelas) === Number(k.id_kelas))
-    );
-
     // Token yang akan hilang permanen: jumlah lama lebih banyak dari jumlah baru.
     const lostTokens = (link) => {
         const lama = existingTokens[Number(link.id_kelas)] || 0;
@@ -157,17 +153,13 @@ export function LinkRows({ links, kelasList, onChange, uniform = false, existing
                                     className={fieldClass}
                                 >
                                     <option value="">Pilih kelas...</option>
-                    {link.id_kelas && !kelasList.some(k => Number(k.id_kelas) === Number(link.id_kelas)) && (
-                        <option value={link.id_kelas}>
-                            {link.kelas_jurusan || `Kelas #${link.id_kelas}`} (tidak ada di daftar)
-                        </option>
-                    )}
+                                    {link.id_kelas && !kelasList.some(k => Number(k.id_kelas) === Number(link.id_kelas)) && (
+                                        <option value={link.id_kelas}>
+                                            {link.kelas_jurusan || `Kelas #${link.id_kelas}`} (tidak ada di daftar)
+                                        </option>
+                                    )}
                                     {kelasList.map(k => (
-                                        <option
-                                            key={k.id_kelas}
-                                            value={k.id_kelas}
-                                            disabled={usedElsewhere(index, k.id_kelas)}
-                                        >
+                                        <option key={k.id_kelas} value={k.id_kelas}>
                                             {k.nama}{usedElsewhere(index, k.id_kelas) ? ' (sudah dipakai)' : ''}
                                         </option>
                                     ))}
@@ -214,8 +206,7 @@ export function LinkRows({ links, kelasList, onChange, uniform = false, existing
                     );
                     onChange([...links, emptyLink(nextFree ? nextFree.id_kelas : '')]);
                 }}
-                disabled={allUsed}
-                className="w-full py-2.5 rounded-xl bg-white border border-dashed border-gray-300 text-blue-700 text-[12px] font-semibold hover:bg-blue-50 hover:border-blue-300 transition-colors cursor-pointer disabled:text-gray-400 disabled:hover:bg-white disabled:border-[#e5ece9] disabled:cursor-not-allowed inline-flex items-center justify-center gap-1.5"
+                className="w-full py-2.5 rounded-xl bg-white border border-dashed border-gray-300 text-blue-700 text-[12px] font-semibold hover:bg-blue-50 hover:border-blue-300 transition-colors cursor-pointer inline-flex items-center justify-center gap-1.5"
             >
                 <Icon name="plus" size={13} />
                 Tambah Kelas/Jurusan
