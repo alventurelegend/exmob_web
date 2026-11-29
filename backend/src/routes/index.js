@@ -5,7 +5,8 @@ import {
     getAllExam,
     getExamByToken,
     updateExam,
-    deleteExam
+    deleteExam,
+    exportExam
 } from '../controllers/examController.js';
 import {
     getOptions,
@@ -378,6 +379,29 @@ export default function routes(fastify, options, done) {
             }
         }
     }, getAllExam);
+
+    fastify.get('/api/exam/export', {
+        onRequest: [verifyToken],
+        schema: {
+            description: 'Mengekspor rekap sesi mapel + token sebagai file XLSX (admin: semua sesi, guru: miliknya)',
+            tags: ['Exam'],
+            security: [{ bearerAuth: [] }]
+        }
+    }, exportExam);
+
+    fastify.get('/api/exam/export/:id_exam', {
+        onRequest: [verifyToken],
+        schema: {
+            description: 'Mengekspor satu sesi mapel + token sebagai file XLSX',
+            tags: ['Exam'],
+            security: [{ bearerAuth: [] }],
+            params: {
+                type: 'object',
+                required: ['id_exam'],
+                properties: { id_exam: { type: 'string' } }
+            }
+        }
+    }, exportExam);
 
     fastify.get('/api/exam/:token', {
         schema: {

@@ -95,6 +95,8 @@ storage/
 *.db-journal
 *.sql
 *.sql.gz
+*.xlsx
+*.xls
 dump.rdb
 
 # ------------------------------------------

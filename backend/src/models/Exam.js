@@ -308,6 +308,32 @@ const ExamModel = {
         };
     },
 
+    // Data mentah untuk ekspor: guru hanya mendapat sesinya sendiri, admin semua.
+    getForExport: async (fastify, { id_user, role, id_exam }) => {
+        const where = [];
+        const params = [];
+        if (role !== 'admin') {
+            where.push('e.id_user = ?');
+            params.push(id_user);
+        }
+        if (id_exam) {
+            where.push('e.id_exam = ?');
+            params.push(Number(id_exam));
+        }
+
+        const [rows] = await fastify.mysql.query(
+            `SELECT e.id_exam, e.judul, e.links, e.createAt,
+                    u.full_name AS guru_name, u.instansi AS guru_instansi
+             FROM exam e
+             JOIN user u ON e.id_user = u.id_user
+             ${where.length ? `WHERE ${where.join(' AND ')}` : ''}
+             ORDER BY e.judul, e.id_exam`,
+            params
+        );
+
+        return { status: 200, data: rows.map(parseLinks) };
+    },
+
     getAllExamForAdmin: async (fastify) => {
         const [rows] = await fastify.mysql.query(
             `SELECT e.id_exam, e.id_user, e.judul, e.links, e.createAt,

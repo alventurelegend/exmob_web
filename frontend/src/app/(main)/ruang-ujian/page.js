@@ -20,7 +20,7 @@ const copyToken = async (token) => {
     }
 };
 
-function ActionDropdown({ item, isOwner, onEdit, onDelete, onOpenLink, onCopyToken }) {
+function ActionDropdown({ item, isOwner, onEdit, onDelete, onOpenLink, onCopyToken, onExport }) {
     const [open, setOpen] = useState(false);
     const [pos, setPos] = useState({ top: 0, right: 0 });
     const btnRef = useRef(null);
@@ -58,6 +58,7 @@ function ActionDropdown({ item, isOwner, onEdit, onDelete, onOpenLink, onCopyTok
     const menuItems = [
         { icon: 'copy', label: 'Salin Token Pertama', fn: () => { if (firstToken) onCopyToken(firstToken); }, disabled: !firstToken },
         { icon: 'external', label: 'Buka Link Pertama', fn: () => { if (item.links?.[0]) onOpenLink(item.links[0].link_form); }, disabled: !item.links?.[0] },
+        { icon: 'download', label: 'Ekspor Token ke Excel', fn: () => onExport(item), disabled: !item.links?.length },
     ];
 
     if (isOwner) {
@@ -219,6 +220,7 @@ export default function SesiMapelPage() {
     const [resultData, setResultData] = useState(null);
     const [deleteTarget, setDeleteTarget] = useState(null);
     const [deleting, setDeleting] = useState(false);
+    const [exporting, setExporting] = useState('');
 
     const { mapel, kelas: kelasList, loading: optionsLoading, error: optionsError, reload: reloadOptions } = useOptions();
 
@@ -308,6 +310,33 @@ export default function SesiMapelPage() {
             setCreateErr(e.response?.data?.message || 'Koneksi ke server bermasalah.');
         } finally {
             setCreating(false);
+        }
+    };
+
+    const handleExport = async (item) => {
+        setExporting(item ? item.id_exam : 'all');
+        try {
+            const res = await api.get(item ? `/api/exam/export/${item.id_exam}` : '/api/exam/export', {
+                responseType: 'blob',
+            });
+            const blob = new Blob([res.data], {
+                type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+            });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = item
+                ? `rekap-token-${(item.judul || 'sesi').replace(/[^\w\-]+/g, '-').replace(/^-+|-+$/g, '').toLowerCase()}.xlsx`
+                : 'rekap-token-semua-sesi.xlsx';
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            URL.revokeObjectURL(url);
+            notify(item ? `Rekap "${item.judul}" diunduh.` : 'Rekap semua sesi diunduh.');
+        } catch {
+            notify('Gagal membuat file ekspor.', 'error');
+        } finally {
+            setExporting('');
         }
     };
 
@@ -587,14 +616,25 @@ export default function SesiMapelPage() {
                             ? 'Seluruh sesi mapel guru beserta kelas dan token.'
                             : 'Kelola sesi mapel, link per kelas, token, dan QR code.'}
                     </p>                </div>
-                <button
-                    type="button"
-                    onClick={() => setCreateModal(true)}
-                    className="h-10 px-4 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-[12px] font-semibold transition-colors cursor-pointer shrink-0 self-start inline-flex items-center gap-1.5"
-                >
-                    <Icon name="plus" size={13} />
-                    Buat Sesi Mapel
-                </button>
+                <div className="flex items-center gap-2 shrink-0 self-start">
+                    <button
+                        type="button"
+                        onClick={() => handleExport(null)}
+                        disabled={!list.length || exporting === 'all'}
+                        className="h-10 px-3.5 bg-white border border-[#e5ece9] hover:border-blue-600 text-gray-700 rounded-xl text-[12px] font-semibold transition-colors cursor-pointer inline-flex items-center gap-1.5 disabled:text-gray-300 disabled:hover:border-[#e5ece9] disabled:cursor-not-allowed"
+                    >
+                        <Icon name="download" size={13} />
+                        {exporting === 'all' ? 'Menyiapkan...' : 'Ekspor Semua'}
+                    </button>
+                    <button
+                        type="button"
+                        onClick={() => setCreateModal(true)}
+                        className="h-10 px-4 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-[12px] font-semibold transition-colors cursor-pointer shrink-0 inline-flex items-center gap-1.5"
+                    >
+                        <Icon name="plus" size={13} />
+                        Buat Sesi Mapel
+                    </button>
+                </div>
             </div>
 
             {list.length > 0 && (
@@ -709,6 +749,7 @@ export default function SesiMapelPage() {
                                             onDelete={setDeleteTarget}
                                             onOpenLink={(url) => window.open(url, '_blank')}
                                             onCopyToken={copyToken}
+                                            onExport={handleExport}
                                         />
                                     </div>
 
@@ -788,6 +829,7 @@ export default function SesiMapelPage() {
                                                 onDelete={setDeleteTarget}
                                                 onOpenLink={(url) => window.open(url, '_blank')}
                                                 onCopyToken={copyToken}
+                                                onExport={handleExport}
                                             />
                                         </td>
                                     </tr>
